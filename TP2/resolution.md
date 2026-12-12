@@ -44,6 +44,7 @@ Et on peut aussi voir que redis a le role master
 ## Constat 2
 
 <img width="1027" height="128" alt="image" src="https://github.com/user-attachments/assets/ed002f58-8f8d-4cac-a713-3018d7a13c44" />  
+
 - Observation et preuve (commande, fichier de sortie ou paquet) : L'en-tête HTTP (`curl -I http://127.0.0.1:8080/`) montre la version `Apache/2.4.49`, `searchsploit` montre que cette version est vulnérable. La requête `curl -s --path-as-is -d 'echo Content-Type: text/plain; echo; head -n 8 /etc/passwd' 'http://127.0.0.1:8080/cgi-bin/.%2e/%2e%2e/%2e%2e/%2e%2e/bin/sh'` permet de lire le fichier système `/etc/passwd` du conteneur.
 - Condition d'accès (invité, compte fourni, secret partagé, test de vulnérabilité) : Test de vulnérabilité non authentifié exploitant une faille connue de traversée de répertoires (`Path Traversal` + CGI actif) sur le port HTTP `8080`.
 - Risque / information réellement accessible : Un attaquant externe sans identifiant peut lire des fichiers système sensibles (`/etc/passwd`, code source, fichiers de configuration) et exécuter des commandes avec les droits du processus Apache.
