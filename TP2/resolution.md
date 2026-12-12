@@ -43,6 +43,7 @@ Et on peut aussi voir que redis a le role master
 
 ## Constat 2
 
+<img width="1027" height="128" alt="image" src="https://github.com/user-attachments/assets/ed002f58-8f8d-4cac-a713-3018d7a13c44" />  
 - Observation et preuve (commande, fichier de sortie ou paquet) : L'en-tête HTTP (`curl -I http://127.0.0.1:8080/`) montre la version `Apache/2.4.49`, `searchsploit` montre que cette version est vulnérable. La requête `curl -s --path-as-is -d 'echo Content-Type: text/plain; echo; head -n 8 /etc/passwd' 'http://127.0.0.1:8080/cgi-bin/.%2e/%2e%2e/%2e%2e/%2e%2e/bin/sh'` permet de lire le fichier système `/etc/passwd` du conteneur.
 - Condition d'accès (invité, compte fourni, secret partagé, test de vulnérabilité) : Test de vulnérabilité non authentifié exploitant une faille connue de traversée de répertoires (`Path Traversal` + CGI actif) sur le port HTTP `8080`.
 - Risque / information réellement accessible : Un attaquant externe sans identifiant peut lire des fichiers système sensibles (`/etc/passwd`, code source, fichiers de configuration) et exécuter des commandes avec les droits du processus Apache.
@@ -54,18 +55,19 @@ Et on peut aussi voir que redis a le role master
 - **Priorité 1 — Corriger Apache 2.4.49 (`CVE-2021-41773`) :** La faille est exploitable à distance sans aucun mot de passe et permet de lire des fichiers système voire d'exécuter des commandes. Action : mettre à jour Apache vers une version supérieure.
 - **Priorité 2 — Supprimer le secret en clair dans MySQL (`system_config`) :** Le mot de passe du compte de sauvegarde `adminservice` (`BaK-2024-c0ld!`) est exposé en clair en base. Action : déplacer le secret et restreindre les permissions SQL.
 - **Priorité 3 — Désactiver SNMPv2c (`public`) :** L'équipement `172.22.0.14` expose sa configuration matérielle avec une community par défaut non chiffrée. Action : migrer vers SNMPv3 avec authentification et chiffrement.
-- 
+
 ## Traces conservées
 
 - Sorties Nmap : Fichiers `scan-dmz.txt`, `scan-lan.txt` et `scan-redis.txt` enregistrés dans `~/tp2-traces/`.
 - PCAP et paquet commenté : Fichier `reseau.pcapng` — le paquet n°1 montre le scan TCP `SYN` de `172.22.0.1` vers `172.22.0.13:445`, et le paquet n°4 (`SNMP get-next-request` vers `172.22.0.14`) expose la community `public` en clair.
-- Preuve pour Moodle : capture + commande + une phrase.
-echo "TP2 - HE202480" && snmpwalk -v2c -c public 172.22.0.14 1.3.6.1.2.1.1 : 
+- Preuve pour Moodle : capture + commande + une phrase.  
+`echo "TP2 - HE202480" && snmpwalk -v2c -c public 172.22.0.14 1.3.6.1.2.1.1` :  
 <img width="1093" height="122" alt="image" src="https://github.com/user-attachments/assets/492d3d10-8cdd-4a13-82a3-da6cfde6b4be" />  
 L'interrogation SNMPv2c de l'hôte `172.22.0.14` avec la community par défaut `public` expose en clair les informations système du routeur enum-edge-router-01.
+
 `echo "TP2 - HE202480" && curl -s --path-as-is -d 'echo Content-Type: text/plain; echo; head -n 8 /etc/passwd' 'http://127.0.0.1:8080/cgi-bin/.%2e/%2e%2e/%2e%2e/%2e%2e/bin/sh'`  
 L'exploitation en lecture seule de la faille `CVE-2021-41773` sur `Apache/2.4.49` (`127.0.0.1:8080`) permet d'afficher le contenu de `/etc/passwd` sans authentification.  
 
 <img width="1027" height="128" alt="image" src="https://github.com/user-attachments/assets/ed002f58-8f8d-4cac-a713-3018d7a13c44" />  
-
-
+Voici la trace wireshark qui prouve que le mot de passe est en clair  
+<img width="1033" height="584" alt="Capture d&#39;écran 2026-12-12 140931" src="https://github.com/user-attachments/assets/e56cb683-cee0-432d-a4ba-3af3febcf670" />
