@@ -21,4 +21,5 @@ le script Scapy (dns_sniff_spoof.py) a détourné la résolution de www.example.
 
 ## Exercice 3  Rendre un service indisponible (SYN flood)
 
-<img width="555" height="296" alt="image" src="https://github.com/user-attachments/assets/d89e7989-b0d6-4a7d-a794-d7aff1577402" />
+J'ai essayé de faire l'exo 3 mais ca ne marche pas je ne comprend pas pourquoi
+<img width="523" height="413" alt="image" src="https://github.com/user-attachments/assets/f3ea525e-3e94-41ad-934c-397a987c6f0f" />
